@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dilnoza's Scroll — A p5.js Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Song+Myung&family=Noto+Serif+KR:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
+<style>
+  :root{
+    --paper:#F1E7D2;
+    --paper-deep:#E6D8BC;
+    --ink:#2A2118;
+    --ink-soft:#5B5040;
+    --seal-red:#B5342A;
+    --dan-blue:#1D4E68;
+    --dan-gold:#C9A15A;
+    --jade:#3D6B4F;
+    --rule:#C9B891;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Noto Serif KR', serif;
+    overflow-x:hidden;
+    background-image:
+      radial-gradient(circle at 15% 20%, rgba(0,0,0,0.02) 0%, transparent 45%),
+      radial-gradient(circle at 85% 75%, rgba(0,0,0,0.025) 0%, transparent 50%);
+  }
+
+  /* scroll mounting rule down the left */
+  .mount{
+    position:fixed; top:0; left:28px; bottom:0; width:2px;
+    background:linear-gradient(var(--rule), var(--rule));
+    opacity:.5; z-index:2;
+  }
+  @media(max-width:700px){ .mount{display:none;} }
+
+  /* seal stamp, fixed corner */
+  .seal{
+    position:fixed; bottom:22px; right:22px; width:64px; height:64px;
+    border:3px solid var(--seal-red); border-radius:6px;
+    display:flex; align-items:center; justify-content:center;
+    color:var(--seal-red); font-family:'Song Myung', serif; font-size:26px;
+    background:rgba(241,231,210,0.85); z-index:50;
+    transform:rotate(-4deg);
+    opacity:0; animation:sealstamp .5s ease-out 1.1s forwards;
+    box-shadow:0 2px 10px rgba(0,0,0,.15);
+  }
+  @keyframes sealstamp{
+    0%{opacity:0; transform:rotate(-4deg) scale(2.4);}
+    60%{opacity:1; transform:rotate(-4deg) scale(0.9);}
+    100%{opacity:1; transform:rotate(-4deg) scale(1);}
+  }
+
+  section{ padding:120px 10vw 120px calc(28px + 8vw); position:relative; max-width:1180px; margin:0 auto;}
+  @media(max-width:700px){ section{ padding:80px 6vw; } }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    min-height:100vh; display:flex; flex-direction:column; justify-content:center;
+    padding-top:60px;
+  }
+  .eyebrow{
+    font-family:'Space Mono', monospace; letter-spacing:.25em; text-transform:uppercase;
+    font-size:.72rem; color:var(--ink-soft); margin-bottom:22px;
+  }
+  .eyebrow::before{content:"卷 · "; color:var(--seal-red);}
+  h1.title{
+    font-family:'Song Myung', serif;
+    font-size:clamp(2.6rem, 7vw, 5.4rem);
+    line-height:1.08;
+    color:var(--ink);
+    max-width:14ch;
+  }
+  h1.title em{
+    font-style:normal; color:var(--seal-red);
+    display:block;
+  }
+  .brushline{
+    width:180px; height:8px; margin:30px 0;
+    background:linear-gradient(90deg, var(--seal-red), var(--dan-gold) 55%, transparent);
+    border-radius:0 40% 40% 0;
+    transform-origin:left;
+    animation:brush 1s ease-out .3s both;
+  }
+  @keyframes brush{ from{transform:scaleX(0);} to{transform:scaleX(1);} }
+  .hero p.sub{ max-width:46ch; color:var(--ink-soft); font-size:1.05rem; line-height:1.7; }
+  .scrolldown{ margin-top:60px; font-family:'Space Mono',monospace; font-size:.75rem; color:var(--ink-soft); letter-spacing:.1em;}
+  .scrolldown span{ display:inline-block; animation:bob 1.6s ease-in-out infinite; }
+  @keyframes bob{ 0%,100%{transform:translateY(0);} 50%{transform:translateY(6px);} }
+
+  /* ---------- SECTION HEADERS ---------- */
+  .sec-head{ margin-bottom:56px; }
+  .sec-num{
+    font-family:'Space Mono', monospace; font-size:.75rem; color:var(--dan-blue);
+    letter-spacing:.2em; margin-bottom:10px;
+  }
+  h2.sec-title{
+    font-family:'Song Myung', serif; font-size:clamp(1.7rem,4vw,2.6rem);
+    color:var(--ink);
+  }
+  .sec-desc{ color:var(--ink-soft); max-width:56ch; margin-top:14px; line-height:1.7; }
+
+  /* ---------- ABOUT ---------- */
+  .about-grid{ display:grid; grid-template-columns:1.1fr 1.4fr; gap:56px; align-items:start;}
+  @media(max-width:800px){ .about-grid{grid-template-columns:1fr;} }
+  .portrait-frame{
+    border:2px solid var(--rule); border-radius:4px; padding:10px;
+    background:var(--paper-deep); position:relative;
+  }
+  .portrait-frame::after{
+    content:""; position:absolute; inset:8px; border:1px solid var(--dan-gold); opacity:.5; pointer-events:none;
+  }
+  .ink-portrait{ width:100%; aspect-ratio:3/4; object-fit:cover; object-position:center 15%; display:block; border-radius:2px; }
+  .portrait-placeholder{
+    aspect-ratio:3/4; display:flex; align-items:center; justify-content:center;
+    background:repeating-linear-gradient(135deg, rgba(0,0,0,.03) 0 2px, transparent 2px 14px);
+    border-radius:2px; color:var(--ink-soft); font-family:'Space Mono',monospace; font-size:.8rem;
+  }
+  .portrait-caption{
+    font-family:'Space Mono',monospace; font-size:.68rem; color:var(--ink-soft);
+    text-align:center; margin-top:10px; letter-spacing:.02em; line-height:1.5;
+  }
+  .facts{ display:flex; flex-direction:column; gap:0; }
+  .fact-row{
+    display:grid; grid-template-columns:120px 1fr; gap:18px;
+    padding:18px 0; border-bottom:1px solid var(--rule);
+  }
+  .fact-row:first-child{ padding-top:0; }
+  .fact-k{ font-family:'Space Mono',monospace; font-size:.72rem; letter-spacing:.1em; color:var(--seal-red); text-transform:uppercase; padding-top:3px;}
+  .fact-v{ font-size:1.02rem; line-height:1.6; color:var(--ink); }
+  .about-story{
+    margin-top:50px; max-width:70ch; font-size:1.02rem; line-height:1.85; color:var(--ink-soft);
+    border-top:1px solid var(--rule); padding-top:34px;
+  }
+
+  /* ---------- GALLERY (p5 lessons) ---------- */
+  .lesson-note{
+    background:var(--paper-deep); border-left:3px solid var(--dan-blue);
+    padding:16px 20px; font-size:.92rem; color:var(--ink-soft); line-height:1.6; margin-bottom:56px; max-width:70ch;
+  }
+  .gallery{ display:grid; grid-template-columns:repeat(3,1fr); gap:36px; }
+  @media(max-width:900px){ .gallery{grid-template-columns:1fr; max-width:420px; margin:0 auto;} }
+  .gcard{
+    background:var(--paper-deep); border:1px solid var(--rule); border-radius:6px; padding:20px;
+    display:flex; flex-direction:column; gap:14px;
+  }
+  .canvas-wrap{
+    border-radius:4px; overflow:hidden; border:1px solid var(--rule);
+    display:flex; align-items:center; justify-content:center; background:#1b1712;
+  }
+  .glabel{ display:flex; align-items:center; gap:10px; }
+  .gtag{
+    font-family:'Space Mono',monospace; font-size:.68rem; letter-spacing:.08em;
+    background:var(--seal-red); color:var(--paper); padding:3px 8px; border-radius:3px;
+  }
+  .gname{ font-family:'Song Myung',serif; font-size:1.15rem; }
+  .gdesc{ font-size:.85rem; color:var(--ink-soft); line-height:1.55; }
+  .gmeta{ display:flex; flex-direction:column; gap:8px; margin-top:2px; }
+  .gmeta .gm-row{ font-size:.82rem; line-height:1.6; color:var(--ink-soft); }
+  .gmeta .gm-row b{ color:var(--dan-blue); font-family:'Space Mono',monospace; font-size:.68rem; letter-spacing:.06em; text-transform:uppercase; display:block; margin-bottom:2px; }
+  .gcode{ margin-top:4px; }
+  .gcode summary{
+    cursor:pointer; font-family:'Space Mono',monospace; font-size:.72rem; letter-spacing:.05em;
+    color:var(--seal-red); list-style:none;
+  }
+  .gcode summary::-webkit-details-marker{ display:none; }
+  .gcode summary::before{ content:"▸ "; }
+  .gcode[open] summary::before{ content:"▾ "; }
+  .gcode pre{
+    margin-top:10px; background:#1b1712; color:#e8dcc4; font-family:'Space Mono',monospace;
+    font-size:.68rem; line-height:1.6; padding:14px; border-radius:6px; overflow-x:auto;
+  }
+
+  /* ---------- WHAT IS P5.JS ---------- */
+  .p5-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:24px; margin-bottom:56px; }
+  @media(max-width:800px){ .p5-grid{grid-template-columns:1fr;} }
+  .p5-block{ background:var(--paper-deep); border:1px solid var(--rule); border-radius:8px; padding:22px; }
+  .p5-block .pb-num{ font-family:'Space Mono',monospace; font-size:.7rem; color:var(--seal-red); letter-spacing:.1em; margin-bottom:10px; }
+  .p5-block h3{ font-family:'Song Myung',serif; font-size:1.1rem; margin-bottom:8px; }
+  .p5-block p{ font-size:.86rem; color:var(--ink-soft); line-height:1.65; }
+  .p5-demo-wrap{ background:var(--paper-deep); border:1px solid var(--rule); border-radius:8px; padding:22px; display:flex; gap:24px; align-items:center; flex-wrap:wrap; }
+  .p5-demo-wrap .canvas-wrap{ flex:0 0 auto; border-radius:4px; overflow:hidden; border:1px solid var(--rule); background:#1b1712; }
+  .p5-demo-text{ flex:1 1 260px; font-size:.9rem; color:var(--ink-soft); line-height:1.7; }
+  .p5-demo-text b{ color:var(--ink); }
+
+  /* ---------- CODING JOURNEY TIMELINE ---------- */
+  .journey{ display:flex; gap:0; margin-bottom:56px; position:relative; flex-wrap:wrap; }
+  .journey::before{ content:""; position:absolute; top:19px; left:0; right:0; height:2px; background:var(--rule); }
+  @media(max-width:700px){ .journey::before{display:none;} }
+  .j-step{ flex:1 1 0; min-width:150px; position:relative; padding-top:46px; }
+  .j-dot{
+    position:absolute; top:0; left:0; width:40px; height:40px; border-radius:50%;
+    background:var(--paper); border:2px solid var(--seal-red); color:var(--seal-red);
+    font-family:'Space Mono',monospace; font-size:.78rem; display:flex; align-items:center; justify-content:center;
+  }
+  .j-step h4{ font-family:'Song Myung',serif; font-size:.98rem; margin-bottom:4px; }
+  .j-step p{ font-size:.78rem; color:var(--ink-soft); line-height:1.55; max-width:26ch; }
+
+  /* ---------- BEHIND THE SCENES NOTE ---------- */
+  .btn-note{
+    background:var(--paper-deep); border-left:3px solid var(--seal-red);
+    padding:20px 24px; font-size:.9rem; color:var(--ink-soft); line-height:1.75; max-width:74ch;
+  }
+  .btn-note b{ color:var(--ink); }
+
+  /* ---------- PLAY & CONNECT (hobby chips + ink tiger runner) ---------- */
+  .hobby-row{ display:flex; flex-wrap:wrap; gap:18px; margin-bottom:64px; }
+  .hobby-chip{
+    flex:1 1 210px; background:var(--paper-deep); border:1px solid var(--rule); border-radius:8px;
+    padding:20px; cursor:pointer; transition:box-shadow .2s ease, transform .2s ease;
+  }
+  .hobby-chip:hover{ transform:translateY(-4px); box-shadow:0 10px 22px rgba(0,0,0,.08); }
+  .hc-icon{
+    width:38px; height:38px; border-radius:50%; margin-bottom:14px;
+    display:flex; align-items:center; justify-content:center;
+    color:var(--paper); font-family:'Song Myung',serif; font-size:1rem;
+  }
+  .hobby-chip h3{ font-family:'Song Myung',serif; font-size:1.08rem; margin-bottom:6px; color:var(--ink); }
+  .hobby-chip p{
+    font-size:.84rem; color:var(--ink-soft); line-height:1.6;
+    max-height:0; overflow:hidden; transition:max-height .3s ease, margin-top .3s ease;
+  }
+  .hobby-chip.open p{ max-height:130px; margin-top:8px; }
+
+  .game-wrap{ background:var(--paper-deep); border:1px solid var(--rule); border-radius:10px; padding:28px; }
+  .game-intro-text{ color:var(--ink-soft); font-size:.92rem; line-height:1.7; max-width:62ch; margin-bottom:20px; }
+  .tiger-stage{ position:relative; border-radius:8px; overflow:hidden; border:1px solid var(--rule); background:var(--paper); }
+  #tigerCanvas{ display:block; width:100%; height:auto; }
+  .tiger-hud{
+    display:flex; justify-content:space-between; align-items:center;
+    margin-top:14px; font-family:'Space Mono',monospace; font-size:.78rem; color:var(--ink-soft);
+  }
+  .tiger-score{ color:var(--seal-red); font-weight:700; }
+  .tiger-btn{
+    margin-top:16px; font-family:'Space Mono',monospace; letter-spacing:.06em; font-size:.82rem;
+    padding:12px 22px; border:none; border-radius:6px; background:var(--ink); color:var(--paper); cursor:pointer;
+  }
+  .tiger-overlay{
+    position:absolute; inset:0; background:rgba(241,231,210,.94);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px;
+    font-family:'Song Myung',serif; color:var(--ink); text-align:center; padding:20px;
+  }
+  .tiger-overlay.hidden{ display:none; }
+  .tiger-overlay p{ font-family:'Space Mono',monospace; font-size:.78rem; color:var(--ink-soft); }
+
+  /* ---------- FOOTER / CLOSING ---------- */
+  footer{
+    padding:100px 10vw 140px calc(28px + 8vw); text-align:left;
+  }
+  footer .closing{
+    font-family:'Song Myung',serif; font-size:1.6rem; max-width:20ch; line-height:1.4; margin-bottom:20px;
+  }
+  footer .stamp-line{ font-family:'Space Mono',monospace; font-size:.75rem; color:var(--ink-soft); letter-spacing:.05em;}
+
+  .reveal{ opacity:0; transform:translateY(28px); transition:opacity .8s ease, transform .8s ease; }
+  .reveal.in{ opacity:1; transform:translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="mount"></div>
+<div class="seal">印</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="eyebrow">A Personal Scroll</div>
+  <h1 class="title">Hi, I'm Dilnoza<em>— welcome to my scroll.</em></h1>
+  <div class="brushline"></div>
+  <p class="sub">
+    A future primary school teacher from Jizzakh, unrolling a portfolio the way
+    you'd unroll a Korean scroll painting — my story, a little game, and the
+    Dancheong patterns I learned to code with p5.js, told in order, top to bottom.
+  </p>
+  <div class="scrolldown"><span>↓</span>&nbsp; UNROLL TO READ</div>
+</section>
+
+<!-- ABOUT -->
+<section id="about" class="reveal">
+  <div class="sec-head">
+    <div class="sec-num">SECTION 01</div>
+    <h2 class="sec-title">About Me</h2>
+    <p class="sec-desc">Every scroll opens with an introduction. Here is mine.</p>
+  </div>
+  <div class="about-grid">
+    <div class="portrait-frame">
+      <img src="dilnoza-portrait.png" alt="Portrait of Dilnoza Nabiyeva" class="ink-portrait">
+      <div class="portrait-caption">Dilnoza Nabiyeva — Faculty of Pedagogy and Psychology, JDPU.</div>
+    </div>
+    <div class="facts">
+      <div class="fact-row"><div class="fact-k">Name</div><div class="fact-v">Dilnoza Nabiyeva</div></div>
+      <div class="fact-row"><div class="fact-k">Hometown</div><div class="fact-v">Jizzakh, Uzbekistan — a short walk from the old bazaar</div></div>
+      <div class="fact-row"><div class="fact-k">University</div><div class="fact-v">Jizzakh State Pedagogical University — Faculty of Pedagogy and Psychology</div></div>
+      <div class="fact-row"><div class="fact-k">Major</div><div class="fact-v">Primary Education, 2nd year</div></div>
+      <div class="fact-row"><div class="fact-k">Languages</div><div class="fact-v">Uzbek (native), Russian, English — and now, a little bit of JavaScript</div></div>
+      <div class="fact-row"><div class="fact-k">Dream</div><div class="fact-v">To become a primary school teacher in Jizzakh who brings creative coding into her own classroom one day</div></div>
+      <div class="fact-row"><div class="fact-k">This Workshop</div><div class="fact-v">Learning JavaScript &amp; p5.js through Korean cultural themes — the first time I've written real code</div></div>
+      <div class="fact-row"><div class="fact-k">Motto</div><div class="fact-v">"A good lesson is a small stage — I want to build both."</div></div>
+    </div>
+  </div>
+  <p class="about-story">
+    I grew up watching my mother grade papers at our kitchen table, and I always assumed
+    teaching meant a blackboard and chalk — nothing more. This workshop is the first time
+    I've thought of a screen as a teaching tool too. Every sketch below started as a blank
+    canvas and a short prompt to Claude, but the ideas — which colours belong where, what
+    order a Dancheong pattern is traditionally painted in — are mine. I plan to bring
+    exactly this approach into my own classroom: let the computer handle the syntax,
+    while the students handle the thinking.
+  </p>
+</section>
+
+<!-- WHAT IS P5.JS -->
+<section id="p5intro" class="reveal">
+  <div class="sec-head">
+    <div class="sec-num">SECTION 02</div>
+    <h2 class="sec-title">What is p5.js, Anyway?</h2>
+    <p class="sec-desc">
+      Before the gallery, a quick explanation for anyone reading this who has never
+      opened a code editor before — because six weeks ago, that was me.
+    </p>
+  </div>
+  <div class="p5-grid">
+    <div class="p5-block">
+      <div class="pb-num">01</div>
+      <h3>It draws with code</h3>
+      <p>p5.js is a JavaScript library built for artists and beginners. Instead of memorising syntax first, you start by drawing a circle, a line, a colour — and the code follows the idea, not the other way round.</p>
+    </div>
+    <div class="p5-block">
+      <div class="pb-num">02</div>
+      <h3>It runs in any browser</h3>
+      <p>No installation, no compiler. You write code in the p5.js Web Editor and it appears instantly on a canvas — the same canvas that's rendering the sketches in the gallery below, live, right now.</p>
+    </div>
+    <div class="p5-block">
+      <div class="pb-num">03</div>
+      <h3>It can react to you</h3>
+      <p>Built-in variables like <code>mouseX</code> and <code>mouseY</code> mean a sketch can respond to the person looking at it — which is what turns a static picture into something closer to a small conversation.</p>
+    </div>
+  </div>
+  <div class="p5-demo-wrap">
+    <div class="canvas-wrap" id="p5demo"></div>
+    <div class="p5-demo-text">
+      <b>Try it —</b> move your mouse over the little canvas on the left. That trailing dot is about
+      six lines of p5.js: one variable for position, one <code>draw()</code> loop, and <code>mouseX</code> /
+      <code>mouseY</code> doing all the work. This is the exact idea Lesson 3 in the gallery builds on.
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY : Lessons 1-3 -->
+<section id="gallery" class="reveal">
+  <div class="sec-head">
+    <div class="sec-num">SECTION 03</div>
+    <h2 class="sec-title">My Dancheong Code Gallery</h2>
+    <p class="sec-desc">
+      Three little programs from our first three lessons — each one taught me a new
+      building block of code, using Korean temple-painting (Dancheong) patterns as the subject.
+    </p>
+  </div>
+
+  <div class="journey">
+    <div class="j-step"><div class="j-dot">L1</div><h4>Sequence</h4><p>Learned that code runs top to bottom — order matters, just like painting.</p></div>
+    <div class="j-step"><div class="j-dot">L2</div><h4>Variables</h4><p>Gave colours names instead of numbers — southRed, not rgb(181,52,42).</p></div>
+    <div class="j-step"><div class="j-dot">L3</div><h4>Conditionals</h4><p>Made a sketch that answers back — if / else, based on the mouse.</p></div>
+    <div class="j-step"><div class="j-dot">04</div><h4>Next: Lesson 4</h4><p>Turning all three into this very portfolio page, with Claude as a partner.</p></div>
+  </div>
+
+  <div class="lesson-note">
+    <strong>Note for readers:</strong> these aren't images — they are live p5.js sketches
+    running right now in this page. The third one responds to your mouse. This is what makes
+    a web portfolio different from a poster: it can react to the person looking at it.
+  </div>
+  <div class="gallery">
+    <div class="gcard">
+      <div class="glabel"><span class="gtag">L1</span><span class="gname">Sequence</span></div>
+      <div class="canvas-wrap" id="c1"></div>
+      <div class="gdesc">Painting a Dancheong medallion in the correct order — base, ring, then core — one line of code at a time.</div>
+      <div class="gmeta">
+        <div class="gm-row"><b>Concept</b>Code executes top to bottom. Swapping two lines changes what's drawn on top of what.</div>
+        <div class="gm-row"><b>Culture</b>Real Dancheong painters follow a fixed order too — base coat first, then the outlines, then the fine detail last.</div>
+      </div>
+      <details class="gcode">
+        <summary>Show the code</summary>
+        <pre>fill(20,20,20);
+circle(cx, cy, 170);      // base
+
+fill(181,52,42);
+circle(cx, cy, 130);      // red ring
+
+fill(29,78,104);
+circle(cx, cy, 92);       // blue ring
+
+fill(201,161,90);
+circle(cx, cy, 54);       // gold core</pre>
+      </details>
+    </div>
+    <div class="gcard">
+      <div class="glabel"><span class="gtag">L2</span><span class="gname">Variables</span></div>
+      <div class="canvas-wrap" id="c2"></div>
+      <div class="gdesc">The five Obangsaek colours stored as named variables and arranged in a cross — north, south, east, west, centre.</div>
+      <div class="gmeta">
+        <div class="gm-row"><b>Concept</b>A variable is just a labelled box. Change the value once, and every line using that name updates.</div>
+        <div class="gm-row"><b>Culture</b>Obangsaek is Korea's five-direction colour system: black (north), red (south), blue (east), white (west), yellow (centre).</div>
+      </div>
+      <details class="gcode">
+        <summary>Show the code</summary>
+        <pre>let southRed     = [181,52,42];
+let eastBlue     = [29,78,104];
+let centreYellow = [201,161,90];
+let westWhite    = [230,224,208];
+let northBlack   = [30,28,24];
+let circleSize   = 62;
+
+fill(...northBlack); circle(cx, cy-d, circleSize);
+fill(...southRed);   circle(cx, cy+d, circleSize);</pre>
+      </details>
+    </div>
+    <div class="gcard">
+      <div class="glabel"><span class="gtag">L3</span><span class="gname">Conditionals</span></div>
+      <div class="canvas-wrap" id="c3"></div>
+      <div class="gdesc">Move your mouse over the canvas — an if/else statement changes the colour by which quadrant you're in.</div>
+      <div class="gmeta">
+        <div class="gm-row"><b>Concept</b><code>if / else if / else</code> lets a sketch make a decision every single frame, 60 times a second.</div>
+        <div class="gm-row"><b>Culture</b>Each quadrant answers in its Obangsaek colour — this is the same five-colour logic from Lesson 2, now made interactive.</div>
+      </div>
+      <details class="gcode">
+        <summary>Show the code</summary>
+        <pre>if (mx < width/2 && my < height/2) {
+  col = northBlack;  label = 'north';
+} else if (mx >= width/2 && my < height/2) {
+  col = eastBlue;    label = 'east';
+} else if (mx < width/2 && my >= height/2) {
+  col = westRed;     label = 'west';
+} else {
+  col = southGreen;  label = 'south';
+}</pre>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- PLAY & CONNECT -->
+<section id="play" class="reveal">
+  <div class="sec-head">
+    <div class="sec-num">SECTION 04</div>
+    <h2 class="sec-title">Play &amp; Connect</h2>
+    <p class="sec-desc">A few things that make me, me — and one thing to play with before you finish reading.</p>
+  </div>
+
+  <!-- hobby chips -->
+  <div class="hobby-row">
+    <div class="hobby-chip open" data-hc="0"><div class="hc-icon" style="background:var(--seal-red)">教</div><h3>Teaching Practice</h3><p>Every Friday I tutor children in my neighbourhood — reading, basic maths, sometimes just homework help. It's my first taste of being "the teacher," years before graduation, and it's where I test whether I actually understand something: if I can't explain it simply to an eight-year-old, I don't understand it yet either.</p></div>
+    <div class="hobby-chip" data-hc="1"><div class="hc-icon" style="background:var(--dan-blue)">筆</div><h3>Calligraphy</h3><p>I practice Uzbek and Korean lettering side by side, noticing how differently each script balances line and space. Korean brush strokes taught me to think about proportion in a way that turned out to be useful for laying out this very page.</p></div>
+    <div class="hobby-chip" data-hc="2"><div class="hc-icon" style="background:var(--jade)">舞</div><h3>Folk Dance</h3><p>Uzbek folk dance — the fast footwork, the counted rhythms — taught me about timing and repetition long before I met loops in code. A dance routine and a <code>for</code> loop have more in common than I expected.</p></div>
+    <div class="hobby-chip" data-hc="3"><div class="hc-icon" style="background:var(--dan-gold)">家</div><h3>My Two Sisters</h3><p>Explaining my p5.js sketches to them, in the simplest words I can find, is my favourite kind of homework — and honestly the best practice I get for teaching a real classroom someday.</p></div>
+    <div class="hobby-chip" data-hc="4"><div class="hc-icon" style="background:var(--seal-red)">書</div><h3>Reading &amp; Poetry</h3><p>Uzbek and Russian poetry, mostly — I keep a small notebook of lines I like. There's a similar discipline in a good line of poetry and a good line of code: nothing extra, everything doing its job.</p></div>
+    <div class="hobby-chip" data-hc="5"><div class="hc-icon" style="background:var(--dan-blue)">友</div><h3>Volunteering</h3><p>Outside of tutoring, I help organise small community events at our mahalla (neighbourhood) centre — the same organisational thinking, it turns out, that goes into planning a 100-minute lesson.</p></div>
+  </div>
+
+  <!-- mini game -->
+  <div class="game-wrap">
+    <p class="game-intro-text">
+      Before you go — take a short break with 호랑이 (the tiger), a classic figure in Korean
+      folk painting. Tap or press <strong>space</strong> to jump over what's in the road.
+    </p>
+    <div class="tiger-stage">
+      <canvas id="tigerCanvas" width="700" height="200"></canvas>
+      <div class="tiger-overlay" id="tigerOverlay">
+        <div style="font-size:1.3rem;">Tap to start</div>
+        <p>space / tap to jump</p>
+      </div>
+    </div>
+    <div class="tiger-hud">
+      <span>SCORE <span class="tiger-score" id="tigerScore">0</span></span>
+      <span>BEST <span id="tigerBest">0</span></span>
+    </div>
+  </div>
+
+  <div class="btn-note" style="margin-top:56px;">
+    <b>Behind the scenes:</b> this whole page — layout, colours, the tiger game, all of it —
+    started as a written prompt to Claude, the same way Lessons 1–3 above did. I described
+    the hanji-scroll feeling I wanted, gave it my real facts and my real Lesson 1–3 code, and
+    then went back and forth for a few rounds: "make the game simpler," "less dark, more paper,"
+    "I want a tiger, not a doll." That back-and-forth <em>is</em> the workshop's Phase 3 idea —
+    AI as a coding partner, not a replacement for deciding what the page should say.
+  </div>
+</section>
+
+<footer class="reveal">
+  <div class="closing">Thanks for unrolling all the way to the end.</div>
+  <p style="max-width:46ch; color:var(--ink-soft); font-size:.92rem; line-height:1.7; margin-bottom:20px;">
+    If you're a fellow student reading this as a template — copy the structure, not the content.
+    Your own name, your own facts, your own three sketches from Lessons 1–3 belong here instead.
+  </p>
+  <div class="stamp-line">MADE WITH P5.JS &amp; CLAUDE — JDPU CODING WORKSHOP, LESSON 4</div>
+</footer>
+
+<script>
+/* ---------- reveal-on-scroll ---------- */
+const io = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); } });
+},{threshold:.15});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+/* ---------- Lesson 1 : Sequence — layered Dancheong medallion ---------- */
+new p5((p)=>{
+  let step = 0;
+  p.setup = ()=>{
+    p.createCanvas(240,240);
+    p.frameRate(24);
+  };
+  p.draw = ()=>{
+    p.background(27,23,18);
+    const cx=p.width/2, cy=p.height/2;
+    // step 0: base black circle
+    p.noStroke();
+    p.fill(20,20,20);
+    p.circle(cx,cy,170);
+    if(step>10){ p.fill(181,52,42); p.circle(cx,cy,130); }        // red ring
+    if(step>26){ p.fill(29,78,104); p.circle(cx,cy,92); }         // blue ring
+    if(step>42){ p.fill(201,161,90); p.circle(cx,cy,54); }        // gold core
+    if(step>58){
+      p.stroke(241,231,210,180); p.strokeWeight(1.4); p.noFill();
+      p.circle(cx,cy,170); p.circle(cx,cy,130); p.circle(cx,cy,92);
+    }
+    step++;
+    if(step>90) step=0;
+  };
+},'c1');
+
+/* ---------- Lesson 2 : Variables — Obangsaek cross ---------- */
+new p5((p)=>{
+  p.setup = ()=>{
+    p.createCanvas(240,240);
+    p.noLoop();
+  };
+  p.draw = ()=>{
+    p.background(27,23,18);
+    let southRed    = [181,52,42];
+    let eastBlue    = [29,78,104];
+    let centreYellow= [201,161,90];
+    let westWhite   = [230,224,208];
+    let northBlack  = [30,28,24];
+    let circleSize  = 62;
+    const cx=p.width/2, cy=p.height/2, d=58;
+    p.noStroke();
+    p.fill(...northBlack); p.circle(cx, cy-d, circleSize);
+    p.fill(...southRed);   p.circle(cx, cy+d, circleSize);
+    p.fill(...eastBlue);   p.circle(cx+d, cy, circleSize);
+    p.fill(...westWhite);  p.circle(cx-d, cy, circleSize);
+    p.fill(...centreYellow); p.circle(cx, cy, circleSize);
+    p.stroke(241,231,210,60); p.noFill();
+    p.circle(cx,cy,circleSize+8);
+  };
+},'c2');
+
+/* ---------- Lesson 3 : Conditionals — mouse quadrant colour ---------- */
+new p5((p)=>{
+  p.setup = ()=>{
+    const cnv = p.createCanvas(240,240);
+    cnv.parent('c3');
+  };
+  p.draw = ()=>{
+    p.background(27,23,18);
+    let mx = p.constrain(p.mouseX,0,p.width);
+    let my = p.constrain(p.mouseY,0,p.height);
+    let col, label;
+    if(mx < p.width/2 && my < p.height/2){ col=[30,28,24];   label='BLACK · north'; }
+    else if(mx >= p.width/2 && my < p.height/2){ col=[29,78,104]; label='BLUE · east'; }
+    else if(mx < p.width/2 && my >= p.height/2){ col=[181,52,42]; label='RED · west'; }
+    else { col=[61,107,79]; label='GREEN · south'; }
+    p.noStroke();
+    p.fill(...col);
+    p.circle(p.width/2,p.height/2,120);
+    p.fill(241,231,210);
+    p.textAlign(p.CENTER,p.CENTER);
+    p.textSize(11);
+    p.text(label, p.width/2, p.height-16);
+    p.stroke(241,231,210,40);
+    p.line(p.width/2,0,p.width/2,p.height);
+    p.line(0,p.height/2,p.width,p.height/2);
+  };
+},'c3');
+
+/* ---------- "What is p5.js?" live demo — trailing dot follows the mouse ---------- */
+new p5((p)=>{
+  let trail = [];
+  p.setup = ()=>{
+    const cnv = p.createCanvas(220,140);
+    cnv.parent('p5demo');
+  };
+  p.draw = ()=>{
+    p.background(27,23,18, 60);
+    const mx = p.constrain(p.mouseX,0,p.width);
+    const my = p.constrain(p.mouseY,0,p.height);
+    trail.push({x:mx,y:my});
+    if(trail.length>18) trail.shift();
+    trail.forEach((pt,i)=>{
+      const a = (i/trail.length);
+      p.noStroke();
+      p.fill(201,161,90, a*220);
+      p.circle(pt.x, pt.y, 6+a*10);
+    });
+    p.fill(181,52,42);
+    p.noStroke();
+    p.circle(mx,my,12);
+  };
+},'p5demo');
+
+/* ---------- Hobby chip toggles ---------- */
+document.querySelectorAll('.hobby-chip').forEach(chip=>{
+  chip.addEventListener('click', ()=> chip.classList.toggle('open'));
+});
+
+/* ---------- Ink Tiger Runner ---------- */
+(function(){
+  const canvas = document.getElementById('tigerCanvas');
+  const ctx = canvas.getContext('2d');
+  const overlay = document.getElementById('tigerOverlay');
+  const scoreEl = document.getElementById('tigerScore');
+  const bestEl = document.getElementById('tigerBest');
+  const W = canvas.width, H = canvas.height;
+  const groundY = 152;
+  const ink = '#2A2118', paper = '#F1E7D2', gold = '#C9A15A', red = '#B5342A', jade = '#3D6B4F';
+
+  let best = 0;
+  let running = false;
+  let raf = null;
+
+  let tiger, obstacles, speed, score, spawnTimer;
+
+  function resetState(){
+    tiger = { x:70, y:groundY, vy:0, w:46, h:30, jumping:false, legPhase:0 };
+    obstacles = [];
+    speed = 4.2;
+    score = 0;
+    spawnTimer = 0;
+  }
+
+  function drawGround(){
+    ctx.strokeStyle = ink; ctx.globalAlpha = .35; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, groundY+6); ctx.lineTo(W, groundY+6); ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+
+  function drawTiger(t){
+    ctx.save();
+    ctx.translate(t.x, t.y);
+    // legs (behind body)
+    if(!t.jumping){
+      const lift = Math.sin(t.legPhase)*6;
+      ctx.strokeStyle = ink; ctx.lineWidth = 4; ctx.lineCap='round';
+      ctx.beginPath(); ctx.moveTo(-12,10); ctx.lineTo(-12, 20+lift); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(10,10); ctx.lineTo(10, 20-lift); ctx.stroke();
+    }
+    // tail
+    ctx.strokeStyle = ink; ctx.lineWidth = 4; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(-20,-2); ctx.quadraticCurveTo(-34,-14,-26,-24); ctx.stroke();
+    // body
+    ctx.fillStyle = gold;
+    ctx.beginPath(); ctx.ellipse(0,0,24,14,0,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle = ink; ctx.lineWidth = 2.4; ctx.stroke();
+    // stripes
+    ctx.strokeStyle = ink; ctx.lineWidth = 2.2;
+    [-12,-2,8].forEach(sx=>{ ctx.beginPath(); ctx.moveTo(sx,-11); ctx.lineTo(sx-4,11); ctx.stroke(); });
+    // head
+    ctx.save(); ctx.translate(22,-8);
+    ctx.fillStyle = gold; ctx.beginPath(); ctx.ellipse(0,0,12,10,0,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle = ink; ctx.lineWidth = 2.2; ctx.stroke();
+    // ears
+    ctx.beginPath(); ctx.arc(-6,-9,3.4,0,Math.PI*2); ctx.fillStyle=ink; ctx.fill();
+    ctx.beginPath(); ctx.arc(6,-9,3.4,0,Math.PI*2); ctx.fill();
+    // face stripes + eye
+    ctx.strokeStyle = ink; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(-2,-8); ctx.lineTo(-4,2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(2,-8); ctx.lineTo(4,2); ctx.stroke();
+    ctx.fillStyle = red; ctx.beginPath(); ctx.arc(6,-1,1.6,0,Math.PI*2); ctx.fill();
+    ctx.restore();
+    ctx.restore();
+  }
+
+  function drawObstacle(o){
+    ctx.save();
+    ctx.translate(o.x, groundY);
+    if(o.type==='bamboo'){
+      ctx.strokeStyle = jade; ctx.lineWidth = 6; ctx.lineCap='round';
+      ctx.beginPath(); ctx.moveTo(0,6); ctx.lineTo(0,6-o.h); ctx.stroke();
+      ctx.strokeStyle = ink; ctx.globalAlpha=.5; ctx.lineWidth=2;
+      for(let yy=6-8; yy>6-o.h; yy-=10){ ctx.beginPath(); ctx.moveTo(-6,yy); ctx.lineTo(6,yy); ctx.stroke(); }
+      ctx.globalAlpha=1;
+    } else {
+      ctx.fillStyle = '#4b463c';
+      ctx.beginPath();
+      ctx.ellipse(0,-o.h/2+4,14,o.h/2,0,0,Math.PI*2);
+      ctx.fill();
+      ctx.strokeStyle = ink; ctx.lineWidth=2; ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function collide(t,o){
+    const tx1=t.x-20, tx2=t.x+22, ty1=t.y-24, ty2=t.y+12;
+    const ox1=o.x-14, ox2=o.x+14, oy1=groundY-o.h, oy2=groundY+8;
+    return tx1<ox2 && tx2>ox1 && ty1<oy2 && ty2>oy1;
+  }
+
+  function loop(){
+    ctx.clearRect(0,0,W,H);
+    drawGround();
+
+    // update tiger physics
+    if(tiger.jumping){
+      tiger.vy += 0.8;
+      tiger.y += tiger.vy;
+      if(tiger.y >= groundY){ tiger.y = groundY; tiger.vy = 0; tiger.jumping = false; }
+    } else {
+      tiger.legPhase += 0.35;
+    }
+    drawTiger(tiger);
+
+    // obstacles
+    spawnTimer -= 1;
+    if(spawnTimer<=0){
+      const type = Math.random()<0.5 ? 'bamboo' : 'rock';
+      obstacles.push({ x:W+20, h: type==='bamboo' ? (40+Math.random()*20) : (18+Math.random()*10), type });
+      spawnTimer = 55 + Math.random()*55 - Math.min(speed*4,30);
+    }
+    for(let i=obstacles.length-1;i>=0;i--){
+      const o = obstacles[i];
+      o.x -= speed;
+      drawObstacle(o);
+      if(collide(tiger,o)){ return gameOver(); }
+      if(o.x < -30) obstacles.splice(i,1);
+    }
+
+    score += 0.06;
+    speed += 0.0025;
+    scoreEl.textContent = Math.floor(score);
+
+    raf = requestAnimationFrame(loop);
+  }
+
+  function jump(){
+    if(!running){ start(); return; }
+    if(!tiger.jumping){ tiger.jumping = true; tiger.vy = -11.5; }
+  }
+
+  function start(){
+    resetState();
+    running = true;
+    overlay.classList.add('hidden');
+    raf = requestAnimationFrame(loop);
+  }
+
+  function gameOver(){
+    running = false;
+    cancelAnimationFrame(raf);
+    best = Math.max(best, Math.floor(score));
+    bestEl.textContent = best;
+    overlay.innerHTML = '<div style="font-size:1.3rem;">Caught! 잡혔다 🐯</div><p>score '+Math.floor(score)+' — tap to try again</p>';
+    overlay.classList.remove('hidden');
+  }
+
+  canvas.addEventListener('click', jump);
+  overlay.addEventListener('click', jump);
+  window.addEventListener('keydown', (e)=>{
+    if(e.code==='Space'){ e.preventDefault(); jump(); }
+  });
+
+  // idle preview frame before first start
+  resetState();
+  drawGround();
+  drawTiger(tiger);
+})();
+</script>
+</body>
+</html>
